@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Cafe menu & table ordering
 
-## Getting Started
+Next.js 16 + Supabase app for a cafe:
 
-First, run the development server:
+- **Guests** scan the QR code on their table → see the menu → place an order → watch its status.
+- **Staff** sign in → live orders board (accept → preparing → ready → served) → mark items sold out.
+- **Admins** also manage the menu, tables and their QR codes, staff accounts, cafe settings, and read the audit log.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Security design and the full endpoint inventory: [SECURITY.md](SECURITY.md).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+1. **Install** (Node 22.9+)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. **Environment** — copy `.env.example` to `.env.local` and fill it in. Never add a `NEXT_PUBLIC_` prefix.
 
-To learn more about Next.js, take a look at the following resources:
+3. **Database** — in Supabase Dashboard → SQL Editor, run the files in `supabase/migrations/` in order. Each is safe to re-run.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. **First admin** — there is no sign-up page. Create the first admin from the terminal; it prints a one-time password:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   npm run create-admin -- owner "Cafe Owner"
+   ```
 
-## Deploy on Vercel
+5. **Run**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   npm run dev
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   Sign in at <http://localhost:3000/staff/login>, change your password under *Your account*, then add tables under *Tables & QR* and print the codes.
+
+## Routes
+
+| Path | Who | What |
+|---|---|---|
+| `/` | Anyone | Read-only menu |
+| `/t/<table-token>` | Anyone with the table's QR | Menu, ordering, own order status |
+| `/staff/login` | Anyone | Staff sign in |
+| `/staff`, `/staff/menu`, `/staff/account` | Staff + admin | Orders board, sold-out toggles, change password |
+| `/admin/*` | Admin | Menu, tables & QR, staff, settings, audit log |
+
+## Deploying
+
+- Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `APP_URL` (https, your real domain) in the host's environment settings.
+- Serve over HTTPS only; session cookies use the `__Host-` prefix and `Secure` in production.
+- Run behind a proxy that sets `x-forwarded-for` / `x-real-ip` (Vercel, Cloudflare, nginx) so login rate limiting sees real client IPs.

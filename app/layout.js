@@ -1,12 +1,16 @@
 import "./globals.css";
-import { CartProvider } from "@/components/CartContext";
+
+export const metadata = {
+  title: "Cafe menu",
+  description: "Menu and table ordering",
+};
+
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>
-        <CartProvider>{children}</CartProvider>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
